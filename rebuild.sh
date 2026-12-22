@@ -4,14 +4,22 @@ set -euo pipefail
 SITE_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 GAME_DIR="$SITE_DIR/../entities-repose"
 
-echo "Building WebAssembly from $GAME_DIR..."
+echo "Building WebAssembly from $GAME_DIR... (this takes a few minutes)"
 (
   cd "$GAME_DIR"
-  CARGO_PROFILE_RELEASE_OPT_LEVEL=s CARGO_PROFILE_RELEASE_STRIP=debuginfo \
-    cargo +1.81.0 build --release --locked --target wasm32-unknown-unknown
+  rustup target add wasm32-unknown-unknown --toolchain stable
+  cargo +stable build --profile web --locked --target wasm32-unknown-unknown
+
+  # wasm-bindgen has to match the version in Cargo.lock exactly, so keep a copy per version
+  VERSION="$(grep -A1 '^name = "wasm-bindgen"$' Cargo.lock | sed -n 's/^version = "\(.*\)"$/\1/p')"
+  TOOLS="$GAME_DIR/target/wasm-bindgen-$VERSION"
+  if [[ ! -x "$TOOLS/bin/wasm-bindgen" ]]; then
+    cargo +stable install wasm-bindgen-cli --version "$VERSION" --locked --root "$TOOLS"
+  fi
+
   rm -rf target/web
-  wasm-bindgen --target web --no-typescript --out-dir target/web \
-    target/wasm32-unknown-unknown/release/charon.wasm
+  "$TOOLS/bin/wasm-bindgen" --target web --no-typescript --remove-name-section \
+    --out-dir target/web target/wasm32-unknown-unknown/web/charon.wasm
   cp target/web/charon.js "$SITE_DIR/dist/charon.js"
   gzip -n -6 -c target/web/charon_bg.wasm > "$SITE_DIR/dist/game.bin"
 )
