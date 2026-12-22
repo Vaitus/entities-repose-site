@@ -36,10 +36,15 @@ body {
     outline: none;
 }
 
-/* Sits in the top bar of the game, between the tile count and the buttons */
+/* The game sets data-screen, so that this only shows in its menu */
+:root[data-screen="menu"] #credit {
+    display: block;
+}
+
 #credit {
+    display: none;
     position: absolute;
-    left: 110px;
+    left: 14px;
     top: 12px;
     color: #ffdb81;
     font: 13px 'atkinson', monospace;
