@@ -36,6 +36,20 @@ body {
     outline: none;
 }
 
+/* Sits in the top bar of the game, between the tile count and the buttons */
+#credit {
+    position: absolute;
+    left: 110px;
+    top: 12px;
+    color: #ffdb81;
+    font: 13px 'atkinson', monospace;
+    opacity: 0.6;
+}
+
+#credit:hover, #credit:focus-visible {
+    opacity: 1;
+}
+
 #loading {
     position: absolute;
     inset: 0;

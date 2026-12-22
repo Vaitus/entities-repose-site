@@ -13,3 +13,7 @@ Install stable Rust (1.97.1 or newer) with rustup and check out the game in the 
 The script installs the matching wasm-bindgen version in the game's `target` folder. The build takes a few minutes because it is optimised for size.
 
 Serve `dist/` over HTTP. The launcher in `start.js` decompresses the WebAssembly module in the browser. Serve `game.bin` as a binary file without a gzip Content-Encoding header. The launcher also handles the winit event loop and the WebGL color attachment limit in this Bevy release. Retest these workarounds after engine upgrades.
+
+## Publishing
+
+Every push to `main` publishes `dist/` on GitHub Pages at https://vaitus.github.io/entities-repose-site/ (see `.github/workflows/pages.yml`).
